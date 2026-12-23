@@ -1,6 +1,6 @@
 {
-  "name": "RideBeats - Ad-Free Bike Music",
-  "short_name": "RideBeats",
+  "name": "RV Beats - Ad-Free Music",
+  "short_name": "RV Beats",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#08080a",
