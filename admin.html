@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - RideBeats</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- PIN Login -->
+  <section id="login-screen" class="screen">
+    <div class="card">
+      <h1>Admin Panel</h1>
+      <p>Featured playlist aur registered users dekhne ke liye PIN daalo.</p>
+      <form id="pin-form">
+        <input type="password" id="pin-input" placeholder="Admin PIN" required />
+        <button type="submit" class="btn-primary">Unlock</button>
+        <p id="pin-status" class="status-text"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Admin Dashboard -->
+  <main id="admin-screen" class="hidden">
+    <header class="top-bar">
+      <div class="brand-title">RideBeats Admin</div>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="songs">Pin Songs</button>
+        <button class="tab-btn" data-tab="users">Users</button>
+        <a href="index.html" class="tab-btn" style="text-decoration:none;">App</a>
+      </nav>
+    </header>
+
+    <div class="admin-wrap">
+      <!-- Tab 1: Online Search & Pin to Home -->
+      <section id="tab-songs" class="admin-tab">
+        <div class="panel-box">
+          <h3>Online Song Search karke Home par Pin karo</h3>
+          <div class="search-box">
+            <input type="text" id="admin-search" placeholder="Song ya singer ka naam likho..." />
+            <button type="button" id="admin-search-btn">Search</button>
+          </div>
+          <p id="pin-msg" class="status-text"></p>
+          <div id="api-results" class="song-grid"></div>
+        </div>
+
+        <div class="panel-box">
+          <h3>Home Par Pinned Songs (<span id="feat-count">0</span>)</h3>
+          <div id="featured-list" class="song-grid">Loading...</div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Registered Users from Google Sheet -->
+      <section id="tab-users" class="admin-tab hidden">
+        <div class="panel-box">
+          <h3>Registered Users (<span id="user-count">0</span>)</h3>
+          <div id="users-list" class="song-grid">Loading...</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz28ydaMbhPPv4bUP3WGTjQQtaxKfjBn8fXxrsaNH8fBfTPRXgsWuIHCmdnFroy9GPM/exec";
+    const SAAVN_API = "https://saavn.sumit.co/api/search/songs";
+
+    let adminPin = sessionStorage.getItem("ridebeats_admin_pin") || "";
+    let apiSongs = [];
+
+    const loginScreen = document.getElementById("login-screen");
+    const adminScreen = document.getElementById("admin-screen");
+    const pinStatus = document.getElementById("pin-status");
+
+    function cleanText(str = "") {
+      const t = document.createElement("textarea");
+      t.innerHTML = str;
+      return t.value;
+    }
+
+    if (adminPin) openAdmin();
+
+    // PIN Verify
+    document.getElementById("pin-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      pinStatus.classList.remove("error");
+      pinStatus.textContent = "Checking PIN...";
+      const entered = document.getElementById("pin-input").value.trim();
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: new URLSearchParams({ action: "verifyPin", pin: entered })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          adminPin = entered;
+          sessionStorage.setItem("ridebeats_admin_pin", adminPin);
+          openAdmin();
+        } else {
+          pinStatus.classList.add("error");
+          pinStatus.textContent = "Galat PIN hai.";
+        }
+      } catch (err) {
+        pinStatus.classList.add("error");
+        pinStatus.textContent = "Sheet connect nahi ho rahi. URL aur Deploy check karo.";
+      }
+    });
+
+    function openAdmin() {
+      loginScreen.classList.add("hidden");
+      adminScreen.classList.remove("hidden");
+      loadFeatured();
+      loadUsers();
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn[data-tab]").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".admin-tab").forEach((t) => t.classList.add("hidden"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+      });
+    });
+
+    // Online Search inside Admin
+    async function searchAdminSongs() {
+      const q = document.getElementById("admin-search").value.trim();
+      if (!q) return;
+      const box = document.getElementById("api-results");
+      box.innerHTML = "<p class='sub-text'>Searching...</p>";
+
+      try {
+        const res = await fetch(`${SAAVN_API}?query=${encodeURIComponent(q)}&page=0&limit=10`);
+        const json = await res.json();
+        apiSongs = (json?.data?.results || [])
+          .map((item) => ({
+            id: String(item.id),
+            title: cleanText(item.name),
+            artist: cleanText(item.artists?.primary?.map((a) => a.name).join(", ") || "Artist"),
+            mood: item.language || "Featured",
+            cover: item.image?.[item.image.length - 1]?.url || "",
+            audioUrl:
+              item.downloadUrl?.find((d) => d.quality === "320kbps")?.url ||
+              item.downloadUrl?.[item.downloadUrl.length - 1]?.url || ""
+          }))
+          .filter((s) => s.audioUrl);
+
+        box.innerHTML = apiSongs.map((s, idx) => `
+          <div class="song-card" style="cursor:default;">
+            <img src="${s.cover}" alt="cover" />
+            <div class="song-info">
+              <strong>${s.title}</strong>
+              <small>${s.artist}</small>
+            </div>
+            <button type="button" class="mini-btn" onclick="pinSong(${idx})">Pin to Home</button>
+          </div>
+        `).join("") || "<p class='sub-text'>Koi result nahi mila.</p>";
+      } catch (err) {
+        box.innerHTML = "<p class='sub-text'>Search fail ho gaya.</p>";
+      }
+    }
+
+    document.getElementById("admin-search-btn").addEventListener("click", searchAdminSongs);
+    document.getElementById("admin-search").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") searchAdminSongs();
+    });
+
+    // Pin Song to Sheet
+    async function pinSong(idx) {
+      const s = apiSongs[idx];
+      if (!s) return;
+      const msg = document.getElementById("pin-msg");
+      msg.textContent = `"${s.title}" pin ho raha hai...`;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: new URLSearchParams({
+            action: "addFeatured",
+            pin: adminPin,
+            id: s.id,
+            title: s.title,
+            artist: s.artist,
+            mood: s.mood,
+            cover: s.cover,
+            audioUrl: s.audioUrl
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          msg.textContent = `"${s.title}" Home par pin ho gaya!`;
+          loadFeatured();
+        } else {
+          msg.textContent = data.message || "Error aaya.";
+        }
+      } catch (err) {
+        msg.textContent = "Pin nahi ho paya.";
+      }
+    }
+
+    // Load Pinned Songs
+    async function loadFeatured() {
+      const list = document.getElementById("featured-list");
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getFeatured`);
+        const data = await res.json();
+        const items = data.songs || [];
+        document.getElementById("feat-count").textContent = items.length;
+
+        list.innerHTML = items.map((s) => `
+          <div class="song-card" style="cursor:default;">
+            <img src="${s.cover}" alt="cover" />
+            <div class="song-info">
+              <strong>${s.title}</strong>
+              <small>${s.artist}</small>
+            </div>
+            <button type="button" class="mini-btn danger" onclick="removeFeatured('${s.id}')">Remove</button>
+          </div>
+        `).join("") || "<p class='sub-text'>Abhi koi pinned song nahi hai (App default Trending dikhayega).</p>";
+      } catch (err) {
+        list.innerHTML = "<p class='sub-text'>Load nahi ho paya.</p>";
+      }
+    }
+
+    async function removeFeatured(id) {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: new URLSearchParams({ action: "deleteFeatured", pin: adminPin, id })
+      });
+      loadFeatured();
+    }
+
+    // Load Registered Users
+    async function loadUsers() {
+      const box = document.getElementById("users-list");
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getUsers&pin=${encodeURIComponent(adminPin)}`);
+        const data = await res.json();
+        const users = data.users || [];
+        document.getElementById("user-count").textContent = users.length;
+
+        box.innerHTML = users.map((u) => `
+          <div class="user-row">
+            <div>
+              <strong>${u.name}</strong> (${u.phone})
+              <small>${u.email || "No email"} • Mood: ${u.mood}</small>
+            </div>
+            <small>${u.time}</small>
+          </div>
+        `).join("") || "<p class='sub-text'>Abhi tak kisi ne register nahi kiya hai.</p>";
+      } catch (err) {
+        box.innerHTML = "<p class='sub-text'>Users load nahi ho paye.</p>";
+      }
+    }
+  </script>
+</body>
+</html>

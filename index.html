@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#08080a" />
+  <title>RV Beats — Ad-Free Music</title>
+<link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 1. Registration Screen -->
+  <section id="register-screen" class="screen">
+    <div class="card">
+      <div class="reg-badge">AD-FREE STREAMING</div>
+      <h1 class="brand-display">RV Beats</h1>
+      <p>Once enter your details ,then Enjoy non-stop.</p>
+      <form id="register-form">
+        <input type="text" name="name" placeholder="Enter your name" required />
+        <input type="tel" name="phone" placeholder="10-Digit Mobile Number" pattern="[0-9]{10}" required />
+        <input type="email" name="email" placeholder="Email (optional)" />
+       
+        <button type="submit" id="submit-btn" class="btn-primary">Start Listening</button>
+        <p id="form-status" class="status-text"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. Main Mobile App -->
+  <main id="app-screen" class="hidden">
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <div class="brand-dot">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">RV Beats</div>
+          <span id="welcome-text">Welcome</span>
+        </div>
+      </div>
+      <a href="admin.html" class="admin-pill">
+        <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Admin</span>
+      </a>
+    </header>
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab-content">
+      <div id="ptr-indicator" class="ptr-indicator hidden">Refreshing fresh tracks...</div>
+
+      <!-- Glass Search Bar -->
+      <div class="search-box">
+        <span class="search-leading-icon">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <input type="text" id="search-input" placeholder="Search songs, artists, or moods..." />
+        <button type="button" id="clear-search-btn" class="clear-search hidden" onclick="closeSearchView()" aria-label="Clear search">
+          <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <button type="button" id="search-btn">Go</button>
+      </div>
+
+      <!-- Quick Mood Filter Chips -->
+      <div class="mood-chips">
+        <button type="button" class="chip active" onclick="selectChip(this); closeSearchView()">Discover</button>
+        <button type="button" class="chip" onclick="selectChip(this); searchSongs('Bollywood road trip')">Bike Rides</button>
+        <button type="button" class="chip" onclick="selectChip(this); searchSongs('Punjabi hits')">Punjabi</button>
+        <button type="button" class="chip" onclick="selectChip(this); searchSongs('Hindi lofi')">Lo-Fi</button>
+        <button type="button" class="chip" onclick="selectChip(this); searchSongs('Haryanvi hits')">Haryanvi</button>
+        <button type="button" class="chip" onclick="selectChip(this); searchSongs('90s Hindi hits')">90s Classics</button>
+      </div>
+
+      <!-- VIEW A: CATEGORIZED HOMEPAGE SHELVES -->
+      <div id="home-shelves-view">
+        <div class="home-hero">
+          <div class="hero-glow"></div>
+          <div class="hero-copy">
+            <span id="time-greeting" class="hero-kicker">READY TO RIDE</span>
+            <h2 class="hero-title">Fresh Mix For You</h2>
+          </div>
+          <button type="button" id="refresh-home-btn" class="refresh-pill" onclick="refreshHomepage()">
+            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>Fresh</span>
+          </button>
+        </div>
+
+        <div id="shelves-container"></div>
+      </div>
+
+      <!-- VIEW B: SEARCH / ARTIST RESULTS -->
+      <div id="search-results-view" class="hidden">
+        <div class="search-results-head">
+          <h3 id="list-heading" class="section-heading" style="margin:0;">Results</h3>
+          <button type="button" class="mini-btn outline" onclick="closeSearchView()">
+            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span>Home</span>
+          </button>
+        </div>
+        <div id="song-list" class="song-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIKED SONGS -->
+    <section id="tab-liked" class="tab-content hidden">
+      <div class="page-head">
+        <h3 class="section-heading">Liked Songs <span class="count-badge" id="liked-count">0</span></h3>
+        <p class="sub-text">Aapke favourite gaane yahan permanent save rehte hain.</p>
+      </div>
+      <div id="liked-list" class="song-grid"></div>
+    </section>
+
+    <!-- TAB 3: DOWNLOADS -->
+   <!-- TAB 3: IN-APP OFFLINE DOWNLOADS -->
+    <section id="tab-downloads" class="tab-content hidden">
+      <div class="page-head">
+        <h3 class="section-heading">Offline Downloads <span class="count-badge" id="dl-count">0</span></h3>
+        <p class="sub-text">App ke andar saved gaane — bina internet ke bhi play honge.</p>
+      </div>
+
+      <div id="offline-stats-bar" class="offline-stats-bar hidden">
+        <div class="offline-stats-meta">
+          <strong id="dl-storage-text">0 MB used</strong>
+          <small>Stored safely inside RV Beats</small>
+        </div>
+        <div class="offline-stats-actions">
+          <button type="button" class="mini-btn" onclick="playAllOffline()">Play All</button>
+          <button type="button" class="mini-btn outline" onclick="clearAllOffline()">Clear</button>
+        </div>
+      </div>
+
+      <div id="download-list" class="song-grid"></div>
+    </section>
+
+    <!-- Floating Glass Mini Player -->
+    <div id="mini-player" class="mini-player hidden" onclick="openFullPlayer()">
+      <div class="mini-progress-track">
+        <div id="mini-progress-fill" class="mini-progress-fill"></div>
+      </div>
+      <div class="mini-content">
+        <img id="mini-cover" src="" alt="cover" />
+        <div class="mini-meta">
+          <strong id="mini-title">No song playing</strong>
+          <small id="mini-artist">Tap to open player</small>
+        </div>
+        <div class="mini-actions">
+          <button type="button" class="icon-btn" id="mini-like-btn" onclick="event.stopPropagation(); toggleLikeCurrent()" aria-label="Like"></button>
+          <button type="button" class="icon-btn play-circle" id="mini-play-btn" onclick="event.stopPropagation(); togglePlay()" aria-label="Play or Pause"></button>
+          <button type="button" class="icon-btn" onclick="event.stopPropagation(); playNext()" aria-label="Next">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-tab="home">
+        <span class="nav-icon">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </span>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="liked">
+        <span class="nav-icon">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        </span>
+        <span>Liked</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="downloads">
+        <span class="nav-icon">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </span>
+        <span>Downloads</span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- 3. ADVANCED FULL-SCREEN MOBILE PLAYER -->
+  <section id="full-player" class="full-player" aria-hidden="true">
+    <!-- Dynamic Album-Art Blurred Backdrop -->
+    <div id="fp-bg-blur" class="fp-bg-blur"></div>
+    <div class="fp-bg-scrim"></div>
+
+    <div class="fp-shell">
+      <div id="fp-drag-handle" class="fp-drag-handle"></div>
+
+      <div id="fp-header" class="fp-header">
+        <button type="button" class="fp-icon-btn" onclick="closeFullPlayer()" aria-label="Minimize">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="fp-label">
+          <span>NOW PLAYING</span>
+          <small id="fp-source">Smart Radio</small>
+        </div>
+        <button type="button" id="bike-mode-btn" class="bike-pill" onclick="toggleBikeMode()">
+          <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Bike</span>
+        </button>
+      </div>
+
+      <!-- Segmented Switcher -->
+      <div id="fp-tab-bar" class="fp-segmented">
+        <button type="button" class="seg-btn active" data-fptab="player" onclick="switchPlayerTab('player')">Player</button>
+        <button type="button" class="seg-btn" data-fptab="lyrics" onclick="switchPlayerTab('lyrics')">Lyrics</button>
+        <button type="button" class="seg-btn" data-fptab="upnext" onclick="switchPlayerTab('upnext')">Up Next (<span id="queue-count">0</span>)</button>
+      </div>
+
+      <!-- TAB 1: PLAYER VIEW -->
+      <div id="fp-tab-player" class="fp-body">
+        <div id="fp-art-wrap" class="fp-art-wrap">
+          <img id="fp-cover" src="" alt="Album Art" />
+        </div>
+
+        <div class="fp-meta-row">
+          <div class="fp-titles">
+            <h2 id="fp-title">Select a song</h2>
+            <p id="fp-artist">Artist</p>
+          </div>
+          <div class="fp-meta-actions">
+            <button type="button" id="fp-like-btn" class="fp-action-btn" onclick="toggleLikeCurrent()" aria-label="Like"></button>
+            <button type="button" id="fp-dl-btn" class="fp-action-btn" onclick="downloadCurrent()" aria-label="Download">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Seek Bar -->
+        <div class="fp-seek-wrap">
+          <input type="range" id="seek-bar" value="0" min="0" max="100" step="0.1" />
+          <div class="fp-times">
+            <span id="curr-time">0:00</span>
+            <span id="total-time">0:00</span>
+          </div>
+        </div>
+
+        <!-- Primary Controls -->
+        <div class="fp-controls">
+          <button type="button" id="shuffle-btn" class="ctrl-sub" onclick="toggleShuffle()" aria-label="Shuffle">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+          </button>
+          <button type="button" class="ctrl-main" onclick="playPrev()" aria-label="Previous">
+            <svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20" fill="currentColor"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+          </button>
+          <button type="button" id="fp-play-btn" class="ctrl-play" onclick="togglePlay()" aria-label="Play or Pause"></button>
+          <button type="button" class="ctrl-main" onclick="playNext()" aria-label="Next">
+            <svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </button>
+          <button type="button" id="repeat-btn" class="ctrl-sub" onclick="cycleRepeat()" aria-label="Repeat"></button>
+        </div>
+
+        <!-- Utility Strip -->
+        <div class="fp-tools">
+          <button type="button" class="tool-chip" onclick="seekBy(-10)">
+            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>10s</span>
+          </button>
+          <button type="button" class="tool-chip" onclick="seekBy(10)">
+            <span>10s</span>
+            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+          <button type="button" id="speed-btn" class="tool-chip" onclick="cycleSpeed()">1x</button>
+          <button type="button" id="timer-btn" class="tool-chip" onclick="cycleTimer()">Timer</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: DEDICATED LYRICS VIEW -->
+      <div id="fp-tab-lyrics" class="fp-panel hidden">
+        <div class="lyrics-topbar">
+          <div class="lyrics-meta-text">
+            <strong id="lyrics-song-title">No Song Playing</strong>
+            <small id="lyrics-mode-badge">Synced / Plain Lyrics</small>
+          </div>
+          <button type="button" class="mini-btn outline" onclick="fetchLyricsForCurrent(true)">Refresh</button>
+        </div>
+
+        <div id="lyrics-box" class="lyrics-box">
+          <p class="lyrics-empty">Koi song play karo, lyrics yahan dikhengi.</p>
+        </div>
+
+        <div class="lyrics-search-bar">
+          <input type="text" id="manual-lyrics-input" placeholder="Lyrics missing? Simple song name likho..." />
+          <button type="button" onclick="manualSearchLyrics()">Find</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: SMART UP NEXT QUEUE -->
+      <div id="fp-tab-upnext" class="fp-panel hidden">
+        <div class="upnext-header">
+          <div>
+            <strong>Smart Autoplay</strong>
+            <small id="upnext-status">Related fresh tracks, zero duplicates</small>
+          </div>
+          <button type="button" id="autoplay-toggle-btn" class="autoplay-pill active" onclick="toggleAutoplay()">Autoplay: ON</button>
+        </div>
+
+        <div id="queue-list" class="song-grid upnext-scroll"></div>
+      </div>
+
+      <!-- BIKE MODE VIEW -->
+      <div id="fp-bike-view" class="fp-bike-body hidden">
+        <div class="bike-info">
+          <span class="bike-badge">BIKE MODE ACTIVE</span>
+          <h2 id="bike-title">Song Title</h2>
+          <p id="bike-artist">Artist</p>
+        </div>
+        <div class="bike-controls">
+          <button type="button" class="bike-big-btn" onclick="playPrev()">
+            <svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20" fill="currentColor"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            <span>PREV</span>
+          </button>
+          <button type="button" id="bike-play-btn" class="bike-big-btn primary" onclick="togglePlay()"></button>
+          <button type="button" class="bike-big-btn" onclick="playNext()">
+            <span>NEXT</span>
+            <svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </button>
+        </div>
+<button type="button" id="bike-dl-btn" class="bike-dl-btn" onclick="downloadCurrent()">          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download Current Track</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <audio id="audio-player" preload="metadata"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
