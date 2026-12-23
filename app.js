@@ -1,5 +1,5 @@
 // Apna Google Apps Script Web App URL
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz28ydaMbhPPv4bUP3WGTjQQtaxKfjBn8fXxrsaNH8fBfTPRXgsWuIHCmdnFroy9GPM/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8_UyEpzmV2XVz30tU4MsvQCWsrn1JtnqB_j4Nd8mnMUTfSKYU88u_GnFfY50_A1-1/exec";
 
 const SAAVN_API = "https://saavn.sumit.co/api/search/songs";
 const SUGGEST_API = "https://saavn.sumit.co/api/songs";
